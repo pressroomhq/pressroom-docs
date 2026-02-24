@@ -1,0 +1,60 @@
+# Pressroom
+
+> AI-powered marketing content engine. Signals come in, content goes out.
+
+Pressroom monitors signal sources (Hacker News, Reddit, GitHub, RSS), identifies relevant stories using Claude AI, generates ready-to-publish content across channels (blog, LinkedIn, X, email, YouTube), removes AI patterns via humanization, and publishes to connected platforms.
+
+## Architecture
+
+- Backend: FastAPI (Python 3.10+)
+- Frontend: React SPA (Vite)
+- Database: SQLite (async) with optional DreamFactory
+- AI: Claude Sonnet for generation, Claude Haiku for fast tasks
+- MCP: 57-tool server for headless access via Claude Code
+- Multi-tenant: scoped by X-Org-Id header
+
+## Core pipeline
+
+Sources → Scout → Signals → Stories → Generate → Humanize → Queue → Approve → Publish
+
+## Content channels
+
+linkedin, x_thread, facebook, blog, release_email, newsletter, yt_script
+
+## Signal sources
+
+github_release, github_commit, hackernews, reddit, rss, web_search, trend
+
+## Key features
+
+- Scout: Pull signals from GitHub, HN, Reddit, RSS, custom sources
+- Wire: Monitor company's own channels (repos, blog, changelog)
+- SIGINT: Global source library with relevance scoring
+- Stories: Curate signals with editorial angles
+- Generate: Multi-channel content with voice profiles
+- Humanize: Remove AI patterns, add authentic voice
+- SEO Audit: Technical SEO + GEO (AI citability) + E-E-A-T
+- SEO PR: Automated audit → fix → pull request → deploy
+- AI Visibility: Track LLM citations across providers
+- Competitive Intel: Compare SEO/citation scores vs competitors
+- Skills: Custom Claude prompt templates (humanizer, seo_geo, taste)
+- Analytics: Signal volume, content stats, approval rates
+- Team: Member management with per-person voice profiles
+- Email: Draft composition from content items
+- YouTube: Script generation with Remotion export
+
+## Documentation
+
+- Getting started: getting-started.md
+- Architecture: architecture.md
+- Scout and signals: guides/scout-and-signals.md
+- Content pipeline: guides/content-pipeline.md
+- Story workbench: guides/story-workbench.md
+- SEO and audits: guides/seo-and-audits.md
+- Voice and skills: guides/voice-and-skills.md
+- AI visibility: guides/ai-visibility.md
+- Integrations: guides/integrations.md
+- API reference: api/reference.md
+- MCP setup: mcp/setup.md
+- MCP tools: mcp/tools.md
+- Full LLM reference: llms-full.txt

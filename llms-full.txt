@@ -1,0 +1,319 @@
+# Pressroom — Full Reference
+
+> AI-powered marketing content engine. Signals come in, content goes out.
+
+## What Pressroom does
+
+Pressroom is a marketing automation platform that:
+1. Monitors signal sources (Hacker News, Reddit, GitHub, RSS) for relevant industry signals
+2. Identifies relevant stories using Claude AI with company-specific relevance scoring
+3. Generates ready-to-publish content across channels (blog, LinkedIn, X/Twitter, newsletters, emails, YouTube scripts)
+4. Removes AI-generation patterns via humanization to make content sound authentic
+5. Manages approval workflows with spike/edit/schedule capabilities
+6. Publishes to multiple platforms via social integrations
+
+## Architecture
+
+- Backend: FastAPI (Python 3.10+), 37 API route files, 19 service files
+- Frontend: React SPA (Vite), 20+ components
+- Database: SQLite (async via aiosqlite), 20+ tables
+- Optional: DreamFactory backend for enterprise data integration
+- AI: Claude Sonnet (configurable) for generation, Claude Haiku for fast tasks, Voyage for embeddings
+- MCP Server: 57 tools for headless access via Claude Code or any MCP client
+- Deployment: Fly.io (Docker), local development with uvicorn
+- Multi-tenant: all requests scoped by X-Org-Id header
+
+## Core pipeline
+
+```
+Sources (HN, Reddit, GitHub, RSS) → Scout (pull + filter) → Signals → Stories (curate + angle) → Generate (brief + content) → Humanize (remove AI tells) → Queue (review) → Approve → Publish (LinkedIn, X, blog, email, YouTube)
+```
+
+## Content channels
+
+| Channel | Format |
+|---------|--------|
+| linkedin | Professional post with hooks (200-300 words) |
+| x_thread | Thread of short posts (3-5 tweets) |
+| facebook | Social post (150-250 words) |
+| blog | Long-form article with headers (800-1500 words) |
+| release_email | Email with subject line (300-500 words) |
+| newsletter | Digest format (500-800 words) |
+| yt_script | Script with hook, sections, talking points (1000-2000 words) |
+
+## Content status workflow
+
+generating → queued → approved → published
+                  ↘ spiked
+
+## Signal types
+
+| Type | Source |
+|------|--------|
+| github_release | GitHub releases API |
+| github_commit | GitHub commits API |
+| hackernews | HN search API |
+| reddit | Reddit web scraping |
+| rss | FeedParser |
+| web_search | WebFetch |
+| trend | Trend discovery |
+
+## Data model
+
+Core: organizations, signals, content, stories, story_signals, briefs, settings
+SIGINT: sources, org_sources, raw_signals, org_fingerprints
+Wire: wire_sources, wire_signals
+Supporting: team_members, blog_posts, company_assets, audit_results, seo_pr_runs, site_properties, email_drafts, token_usage, ai_visibility_questions, ai_visibility_results, competitor_audits
+
+## REST API endpoints (199 total across 37 route files)
+
+### Organizations
+- GET /api/orgs — List all organizations
+- POST /api/orgs — Create organization
+- GET /api/orgs/{id} — Get org details
+- DELETE /api/orgs/{id} — Delete org (cascading)
+
+### Pipeline
+- POST /api/pipeline/scout — Run scout (pull signals from all sources)
+  - Query: since_hours (int, default 24)
+  - Response: {signals_raw, signals_relevant, signals_saved, signals_skipped_dupes, signals}
+- POST /api/pipeline/generate — Generate content from signals
+  - Body: {channels: list[str]}
+  - Response: {items: [{channel, headline, id}]}
+- POST /api/pipeline/regenerate — Regenerate single content piece
+
+### Signals
+- GET /api/signals — List signals for org
+  - Query: limit (int, default 50)
+
+### Content
+- GET /api/content — List content items
+  - Query: status (str), limit (int, default 50)
+- GET /api/content/{id} — Get full content item
+- PATCH /api/content/{id} — Update content (status, body, headline)
+- PATCH /api/content/{id}/humanize — Run humanizer on content
+- POST /api/content/{id}/schedule — Schedule for auto-publish
+  - Body: {publish_at: ISO datetime}
+- DELETE /api/content/{id} — Spike content
+
+### Stories
+- GET /api/stories — List stories (query: limit)
+- POST /api/stories — Create story
+  - Body: {title, angle, editorial_notes, signal_ids}
+- GET /api/stories/{id} — Get story with signals
+- PUT /api/stories/{id} — Update story
+- DELETE /api/stories/{id} — Delete story
+- POST /api/stories/{id}/signals — Add signal to story
+  - Body: {signal_id, editor_notes}
+- DELETE /api/stories/{id}/signals/{ssid} — Remove signal from story
+- PUT /api/stories/{id}/signals/{ssid} — Update signal notes
+- POST /api/stories/{id}/generate — Generate from story
+  - Body: {channels, team_member_id}
+- POST /api/stories/{id}/discover — Discover related signals
+  - Body: {mode: "web"}
+
+### Sources (SIGINT)
+- GET /api/sources — List global sources (query: type, active_only)
+- POST /api/sources — Create source
+  - Body: {type, name, config, category_tags, fetch_interval_hours}
+- PATCH /api/sources/{id} — Update source
+- DELETE /api/sources/{id} — Delete source
+- GET /api/sources/subscriptions — List sources with subscription status
+- POST /api/sources/subscriptions — Toggle subscription {source_id, enabled}
+- POST /api/sources/subscriptions/bulk — Bulk subscribe {source_ids}
+- POST /api/sources/sweep — Crawl sources {source_ids}
+- GET /api/sources/feed — SIGINT feed (query: limit, min_score)
+- POST /api/sources/fingerprint/rebuild — Rebuild org fingerprint
+- GET /api/sources/fingerprint — Get fingerprint metadata
+- GET /api/sources/recommended — AI-recommended sources
+- POST /api/sources/seed — Seed default sources
+
+### Wire (company-owned sources)
+- GET /api/wire/sources — List wire sources
+- POST /api/wire/sources — Create wire source {type, name, config}
+- PATCH /api/wire/sources/{id} — Update wire source
+- DELETE /api/wire/sources/{id} — Delete wire source
+- POST /api/wire/fetch — Fetch wire signals {wire_source_id}
+- GET /api/wire/signals — List wire signals (query: limit, type)
+
+### Settings
+- GET /api/settings — All settings (masked)
+- GET /api/settings/raw/{key} — Single setting (unmasked)
+- PUT /api/settings — Update settings {settings: dict}
+- GET /api/settings/status — Connection status for all services
+- GET /api/settings/api-keys — List API keys
+- POST /api/settings/api-keys — Add API key {label, key_value}
+- PUT /api/settings/api-keys/{id} — Update key label
+- DELETE /api/settings/api-keys/{id} — Delete key
+
+Key settings: voice_persona, voice_audience, voice_tone, voice_brand_keywords, onboard_company_name, onboard_industry, onboard_topics, onboard_competitors, scout_github_repos, scout_hn_keywords, scout_subreddits, scout_rss_feeds, anthropic_api_key, github_token, claude_model
+
+### Publishing
+- POST /api/publish — Publish all approved content
+- POST /api/linkedin/authorize — LinkedIn OAuth
+- POST /api/facebook/authorize — Facebook OAuth
+- GET /api/linkedin/profile — Get connected profile
+
+### SEO Audit
+- POST /api/audit/seo — Run audit {domain} (query: deep)
+- POST /api/audit/readme — Audit README {repo}
+- GET /api/audit/history — Past audits (query: audit_type, limit)
+- GET /api/scoreboard — All orgs ranked by SEO score
+
+### SEO PR Pipeline
+- POST /api/seo-pr/run — Start run {repo_url, domain, base_branch}
+- GET /api/seo-pr/runs — List runs
+- GET /api/seo-pr/runs/{id} — Run details
+- GET /api/seo-pr/runs/{id}/plan — Run plan
+- DELETE /api/seo-pr/runs/{id} — Delete run
+
+### Competitive Intelligence
+- POST /api/competitive/scan — Scan competitors {competitor_urls}
+- GET /api/competitive/{org_id} — Get competitor results
+
+### AI Visibility
+- POST /api/ai-visibility/scan — Scan AI models for citations
+- GET /api/ai-visibility/{org_id} — Get visibility results
+- GET /api/ai-visibility/{org_id}/questions — List questions
+- PUT /api/ai-visibility/{org_id}/questions — Set questions {questions}
+
+### Analytics
+- GET /api/analytics/dashboard — Full dashboard payload
+  - Response: {signals: {total, today, week}, content: {queued, approved, published, spiked}, approval_rate, top_signals, top_spiked}
+
+### YouTube
+- POST /api/youtube/generate — Generate script {content_id, brief}
+- GET /api/youtube/scripts — List scripts
+- GET /api/youtube/scripts/{id}/export — Export as Remotion JSON
+
+### Onboarding
+- POST /api/onboard/crawl — Crawl domain {domain}
+- POST /api/onboard/profile — Synthesize profile {crawl_data, domain, extra_context}
+- POST /api/onboard/df-classify — Discover DreamFactory services
+- POST /api/onboard/apply — Save profile to settings {profile, service_map, crawl_pages}
+- GET /api/onboard/status — Check onboarding completeness
+
+### Team
+- GET /api/team — List team members
+- POST /api/team — Add member {name, title, bio, email, linkedin_url, expertise_tags}
+- PUT /api/team/{id} — Update member
+- DELETE /api/team/{id} — Remove member
+- POST /api/team/discover — Auto-discover from GitHub/web
+
+### Email
+- POST /api/email/drafts/compose — Compose from content {content_id}
+- GET /api/email/drafts — List drafts (query: status, limit)
+- GET /api/email/drafts/{id} — Get draft
+- PUT /api/email/drafts/{id} — Update draft
+- DELETE /api/email/drafts/{id} — Delete draft
+- GET /api/email/drafts/{id}/preview — HTML preview
+
+### Assets
+- GET /api/assets — List company assets (query: type)
+- POST /api/assets — Add asset {asset_type, url, label, description}
+- PUT /api/assets/{id} — Update asset
+- DELETE /api/assets/{id} — Remove asset
+- POST /api/assets/github/sync-orgs — Sync GitHub org assets
+
+### Skills
+- GET /api/skills — List skills
+- GET /api/skills/{name} — Read skill
+- PUT /api/skills/{name} — Update skill
+- POST /api/skills — Create skill
+- DELETE /api/skills/{name} — Delete skill (core protected)
+- POST /api/skills/invoke/{name} — Invoke skill {text}
+
+### Other
+- POST /api/webhook/github — GitHub webhook handler
+- POST /api/slack/notify — Send Slack notification
+- POST /api/hubspot/sync — Sync to HubSpot
+- POST /api/medium/publish — Publish to Medium
+- GET /api/usage — Token usage tracking
+- GET /api/log — Activity log
+
+## MCP Server (57 tools)
+
+The MCP server at pressroom-mcp/ provides headless access to the full Pressroom pipeline via any MCP-compatible client.
+
+### Setup
+```json
+{
+  "mcpServers": {
+    "pressroom": {
+      "command": "/path/to/venv/bin/python",
+      "args": ["/path/to/pressroom-mcp/server.py"],
+      "env": {"PRESSROOM_URL": "http://localhost:8000"}
+    }
+  }
+}
+```
+
+### Tool list
+
+Organization: pressroom_list_orgs, pressroom_get_org
+
+Core pipeline: pressroom_scout(org_id, since_hours=24), pressroom_generate(org_id, channels), pressroom_approve(org_id, content_ids), pressroom_publish(org_id), pressroom_full_pipeline(org_id, channels)
+
+Content: pressroom_list_content(org_id, status, limit), pressroom_get_content(content_id), pressroom_spike_content(org_id, content_ids), pressroom_edit_content(org_id, content_id, body, headline), pressroom_humanize_content(org_id, content_id), pressroom_schedule_content(org_id, content_id, publish_at)
+
+Signals: pressroom_list_signals(org_id, limit)
+
+Stories: pressroom_list_stories(org_id, limit), pressroom_create_story(org_id, title, angle, editorial_notes, signal_ids), pressroom_get_story(org_id, story_id), pressroom_add_signal_to_story(org_id, story_id, signal_id, editor_notes), pressroom_generate_from_story(org_id, story_id, channels, team_member_id), pressroom_discover_signals(org_id, story_id, mode)
+
+Wire: pressroom_list_wire_sources(org_id), pressroom_create_wire_source(org_id, type, name, config), pressroom_fetch_wire(org_id, wire_source_id), pressroom_list_wire_signals(org_id, limit, type)
+
+SIGINT sources: pressroom_list_sources(type, active_only), pressroom_create_source(type, name, config, category_tags, fetch_interval_hours), pressroom_sweep_sources(org_id, source_ids), pressroom_get_feed(org_id, limit, min_score)
+
+Settings: pressroom_get_settings(org_id), pressroom_update_settings(org_id, settings), pressroom_connection_status(org_id)
+
+SEO audit: pressroom_audit(org_id, domain, deep), pressroom_scoreboard(), pressroom_audit_history(org_id, audit_type, limit)
+
+SEO PR: pressroom_seo_pr_run(org_id, repo_url, domain, base_branch), pressroom_seo_pr_list(org_id), pressroom_seo_pr_status(org_id, run_id)
+
+Competitive: pressroom_competitive_scan(org_id, competitor_urls), pressroom_competitive_results(org_id)
+
+AI visibility: pressroom_ai_visibility_scan(org_id), pressroom_ai_visibility_results(org_id), pressroom_ai_visibility_questions(org_id, questions)
+
+Analytics: pressroom_analytics(org_id)
+
+Onboarding: pressroom_onboard(org_id, domain, extra_context), pressroom_onboard_apply(org_id, profile), pressroom_onboard_status(org_id)
+
+Team: pressroom_list_team(org_id), pressroom_add_team_member(org_id, name, title, bio, email, linkedin_url, expertise_tags), pressroom_discover_team(org_id)
+
+Email: pressroom_compose_email(org_id, content_id), pressroom_list_email_drafts(org_id, status, limit)
+
+YouTube: pressroom_youtube_script(org_id, content_id, brief), pressroom_youtube_list(org_id), pressroom_youtube_export(script_id)
+
+Skills: pressroom_list_skills(), pressroom_get_skill(skill_name), pressroom_invoke_skill(skill_name, input_text)
+
+## Skills system
+
+Skills are Claude prompt templates stored as .md files. Core skills wired into the pipeline:
+
+- humanizer.md — Remove AI patterns (significance inflation, vague attribution, AI vocabulary, structural patterns). Add voice texture (opinions, gaps, examples).
+- seo_geo.md — Technical SEO + GEO (Princeton methods: citations, statistics, expert quotes, authority, clarity, terminology, diversity, fluency) + E-E-A-T scoring.
+- taste.md — Content taste optimization.
+
+Custom skills can be created, invoked on arbitrary text, and deleted (core skills are protected).
+
+## Voice profile
+
+Each org has: voice_persona, voice_audience, voice_tone, voice_brand_keywords. Voice shapes all generated content. Approved content serves as positive examples; spiked content as anti-patterns.
+
+## GEO (Generative Engine Optimization)
+
+Princeton research-based visibility factors for AI citation:
+- Source citations: +40-115% visibility
+- Statistics: +37%
+- Expert quotations: +30%
+- Authoritative tone: +25%
+- Clear explanations: +20%
+- Technical terminology: +18%
+- Vocabulary diversity: +15%
+- Fluency: +15-30%
+
+## Environment variables
+
+Required: ANTHROPIC_API_KEY, DATABASE_URL
+Optional: GITHUB_TOKEN, LINKEDIN_CLIENT_ID, LINKEDIN_CLIENT_SECRET, FACEBOOK_APP_ID, FACEBOOK_APP_SECRET, VOYAGE_API_KEY, DF_BASE_URL, DF_API_KEY, GITHUB_WEBHOOK_SECRET
+Models: CLAUDE_MODEL (default claude-sonnet-4-6), CLAUDE_MODEL_FAST (default claude-haiku-4-5-20251001)
