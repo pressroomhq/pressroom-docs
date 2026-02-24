@@ -2,7 +2,7 @@
 
 ## Create your account
 
-Sign up at [pressroom.dev](https://pressroom.dev) and create your first organization.
+Sign up at [pressroom.com](https://pressroom.com) and create your first organization.
 
 ## Onboard your company
 

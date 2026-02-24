@@ -4,7 +4,7 @@
 
 Pressroom monitors signal sources (Hacker News, Reddit, GitHub, RSS), identifies relevant stories using Claude AI, generates ready-to-publish content across channels (blog, LinkedIn, X, email, YouTube), removes AI patterns via humanization, and publishes to connected platforms.
 
-Pressroom is a hosted platform at pressroom.dev with a web dashboard, REST API, and MCP server.
+Pressroom is a hosted platform at pressroom.com with a web dashboard, REST API, and MCP server.
 
 ## Core pipeline
 
@@ -38,8 +38,8 @@ github_release, github_commit, hackernews, reddit, rss, web_search, trend
 
 ## Access methods
 
-- Web dashboard at pressroom.dev
-- REST API at api.pressroom.dev
+- Web dashboard at app.pressroom.com
+- REST API at app.pressroom.com
 - MCP server (57 tools) for Claude Code integration
 
 ## Documentation

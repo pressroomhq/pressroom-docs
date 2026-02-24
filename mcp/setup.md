@@ -26,11 +26,14 @@ cp .env.example .env
 
 ## Configure
 
-Edit `.env` and set your Pressroom API URL:
+Edit `.env` and set your Pressroom API URL and API token:
 
 ```
-PRESSROOM_URL=https://api.pressroom.dev
+PRESSROOM_URL=https://app.pressroom.com
+PRESSROOM_API_KEY=pr_your_token_here
 ```
+
+Create an API token in **Settings > API Tokens** in the Pressroom dashboard. The token authenticates all MCP requests and scopes them to your organization.
 
 ## Connect to Claude Code
 
@@ -43,7 +46,8 @@ Add to `~/.claude/settings.json`:
       "command": "/path/to/pressroom-mcp/venv/bin/python",
       "args": ["/path/to/pressroom-mcp/server.py"],
       "env": {
-        "PRESSROOM_URL": "https://api.pressroom.dev"
+        "PRESSROOM_URL": "https://app.pressroom.com",
+        "PRESSROOM_API_KEY": "pr_your_token_here"
       }
     }
   }
@@ -66,7 +70,7 @@ Once configured, Claude Code can use all 57 Pressroom tools. Try:
 Claude Code → MCP Protocol → pressroom-mcp → HTTPS → Pressroom API
 ```
 
-The MCP server is a thin client that translates tool calls into Pressroom API requests. Org context is passed via the `X-Org-Id` header. All tools return human-readable formatted strings.
+The MCP server is a thin client that translates tool calls into Pressroom API requests. Authentication is via bearer token (`PRESSROOM_API_KEY`), which also sets the org context. All tools return human-readable formatted strings.
 
 ## Dependencies
 

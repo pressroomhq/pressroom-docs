@@ -1,8 +1,18 @@
 # API reference
 
-Base URL: `https://api.pressroom.dev` (or your account's API URL, shown in Settings).
+Base URL: `https://app.pressroom.com`
 
-Most endpoints require the `X-Org-Id` header to scope requests to an organization. Account-level endpoints (like org management) don't require it.
+## Authentication
+
+All API requests require a bearer token in the `Authorization` header:
+
+```
+Authorization: Bearer pr_your_token_here
+```
+
+Create API tokens in **Settings > API Tokens** in the Pressroom dashboard. Tokens are scoped to your organization — a valid token authenticates the request and sets the org context automatically.
+
+If no token is provided, you'll receive a `401 Unauthorized` response.
 
 ## Organizations
 

@@ -14,11 +14,21 @@ Pressroom is a marketing automation platform that:
 
 ## Platform
 
-Pressroom is a hosted platform at pressroom.dev. Access via:
-- Web dashboard — day-to-day content workflow, approvals, publishing
-- REST API at api.pressroom.dev — custom integrations and automation
+Pressroom is a hosted platform at app.pressroom.com. Access via:
+- Web dashboard at app.pressroom.com — day-to-day content workflow, approvals, publishing
+- REST API at app.pressroom.com — custom integrations and automation
 - MCP server (57 tools) — headless access via Claude Code or any MCP client
 - Multi-tenant: all data isolated per organization
+
+## Authentication
+
+All API requests require a bearer token:
+
+```
+Authorization: Bearer pr_your_token_here
+```
+
+Tokens are created in Settings > API Tokens. Each token is scoped to an organization — it authenticates and sets org context. The MCP server passes the token via the PRESSROOM_API_KEY environment variable.
 
 ## Core pipeline
 
@@ -230,7 +240,7 @@ Key settings: voice_persona, voice_audience, voice_tone, voice_brand_keywords, o
 
 ## MCP Server (57 tools)
 
-The MCP server provides headless access to the full Pressroom pipeline via Claude Code or any MCP-compatible client. Install from github.com/pressroomhq/pressroom-mcp and point it at your Pressroom API URL.
+The MCP server provides headless access to the full Pressroom pipeline via Claude Code or any MCP-compatible client. Install from github.com/pressroomhq/pressroom-mcp. Configure PRESSROOM_URL and PRESSROOM_API_KEY in .env.
 
 ### Tool list
 
