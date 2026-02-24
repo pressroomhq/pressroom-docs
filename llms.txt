@@ -4,14 +4,7 @@
 
 Pressroom monitors signal sources (Hacker News, Reddit, GitHub, RSS), identifies relevant stories using Claude AI, generates ready-to-publish content across channels (blog, LinkedIn, X, email, YouTube), removes AI patterns via humanization, and publishes to connected platforms.
 
-## Architecture
-
-- Backend: FastAPI (Python 3.10+)
-- Frontend: React SPA (Vite)
-- Database: SQLite (async) with optional DreamFactory
-- AI: Claude Sonnet for generation, Claude Haiku for fast tasks
-- MCP: 57-tool server for headless access via Claude Code
-- Multi-tenant: scoped by X-Org-Id header
+Pressroom is a hosted platform at pressroom.dev with a web dashboard, REST API, and MCP server.
 
 ## Core pipeline
 
@@ -42,6 +35,12 @@ github_release, github_commit, hackernews, reddit, rss, web_search, trend
 - Team: Member management with per-person voice profiles
 - Email: Draft composition from content items
 - YouTube: Script generation with Remotion export
+
+## Access methods
+
+- Web dashboard at pressroom.dev
+- REST API at api.pressroom.dev
+- MCP server (57 tools) for Claude Code integration
 
 ## Documentation
 

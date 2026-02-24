@@ -24,11 +24,11 @@ Sources (HN, Reddit, GitHub, RSS)
 
 ### Getting started
 
-- [Installation and quickstart](getting-started.md) — Set up and run Pressroom locally or on Fly.io
+- [Getting started](getting-started.md) — Sign up, onboard your company, and run your first pipeline
 
 ### Concepts and architecture
 
-- [Architecture](architecture.md) — System design, data model, multi-tenancy, and deployment
+- [Architecture](architecture.md) — System design, data model, and how it all fits together
 
 ### Guides
 
@@ -43,7 +43,7 @@ Sources (HN, Reddit, GitHub, RSS)
 ### Reference
 
 - [API reference](api/reference.md) — All REST endpoints with parameters and response shapes
-- [MCP server setup](mcp/setup.md) — Install and configure the MCP server for Claude Code
+- [MCP server setup](mcp/setup.md) — Connect Pressroom to Claude Code via MCP
 - [MCP tools reference](mcp/tools.md) — All 57 MCP tools with parameters and usage
 
 ### LLM-optimized

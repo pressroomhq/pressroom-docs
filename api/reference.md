@@ -1,6 +1,6 @@
 # API reference
 
-All endpoints are served from the FastAPI backend at `http://localhost:8000`.
+Base URL: `https://api.pressroom.dev` (or your account's API URL, shown in Settings).
 
 Most endpoints require the `X-Org-Id` header to scope requests to an organization. Account-level endpoints (like org management) don't require it.
 

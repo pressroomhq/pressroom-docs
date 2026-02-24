@@ -99,4 +99,4 @@ A skill markdown file should include:
 4. **Output format** — What the result should look like
 5. **Examples** (optional) — Before/after pairs
 
-Skills are stored in the `skills/` directory of the app.
+Skills are managed in **Settings > Skills** or via the API.

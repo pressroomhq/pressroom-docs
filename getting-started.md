@@ -1,97 +1,65 @@
 # Getting started
 
-## Prerequisites
+## Create your account
 
-- Python 3.10+
-- Node.js 18+ (for the frontend)
-- An Anthropic API key (`ANTHROPIC_API_KEY`)
+Sign up at [pressroom.dev](https://pressroom.dev) and create your first organization.
 
-## Local setup
+## Onboard your company
 
-### 1. Clone and install
+The onboarding flow sets up Pressroom for your company in three steps:
 
-```bash
-# Backend
-cd pressroom-app
-pip install -r requirements.txt
+### 1. Company profile
 
-# Frontend
-cd frontend
-npm install
-npm run build
-```
+Enter your domain and Pressroom crawls your site to learn about your company — name, industry, audience, topics, and competitors. Review the synthesized profile and adjust anything that doesn't look right.
 
-### 2. Configure environment
+### 2. Voice profile
 
-Copy `.env.example` to `.env` and set your keys:
+Configure how your content should sound:
 
-```bash
-cp .env.example .env
-```
+| Setting | What it does | Example |
+|---------|-------------|---------|
+| Persona | Who is speaking | "Senior DevOps engineer who's seen it all" |
+| Audience | Who you're writing for | "Platform engineers at mid-size startups" |
+| Tone | How it should feel | "Direct, slightly irreverent, technically precise" |
+| Brand keywords | Words to include naturally | "reliability, developer experience, shift-left" |
 
-Required:
+### 3. Connect sources
 
-```
-ANTHROPIC_API_KEY=sk-ant-...
-DATABASE_URL=sqlite+aiosqlite:///./pressroom.db
-```
+Configure where Pressroom should look for signals:
 
-Optional integrations:
+- **GitHub repos** — Releases and commits from your repos and repos you follow
+- **Hacker News** — Keywords relevant to your industry
+- **Reddit** — Subreddits your audience reads
+- **RSS feeds** — Blogs, newsletters, and news sources you track
 
-```
-GITHUB_TOKEN=ghp_...
-LINKEDIN_CLIENT_ID=...
-LINKEDIN_CLIENT_SECRET=...
-FACEBOOK_APP_ID=...
-FACEBOOK_APP_SECRET=...
-VOYAGE_API_KEY=...
-DF_BASE_URL=http://localhost:8080
-DF_API_KEY=...
-```
+## Connect integrations
 
-Model configuration:
+In **Settings**, connect the platforms you publish to:
 
-```
-CLAUDE_MODEL=claude-sonnet-4-6
-CLAUDE_MODEL_FAST=claude-haiku-4-5-20251001
-```
+- **GitHub** — For signal scouting, team discovery, and the SEO PR pipeline
+- **LinkedIn** — Publish posts directly from Pressroom
+- **Facebook** — Publish to your company page
+- **HubSpot** — Sync content to HubSpot CMS
 
-### 3. Run
+Each integration walks you through OAuth or API key setup in the browser.
 
-```bash
-uvicorn main:app --host 0.0.0.0 --port 8000
-```
+## Run your first pipeline
 
-Open `http://localhost:8000` in your browser.
+Once onboarded:
 
-### 4. Onboard your first org
+1. **Scout** — Pull signals from your configured sources
+2. **Review signals** — Browse what the scout found, prioritize the good ones
+3. **Generate** — Create content across channels (blog, LinkedIn, X, email, etc.)
+4. **Review content** — Approve, edit, or spike items in the queue
+5. **Publish** — Push approved content to connected platforms
 
-1. Go to Settings and add your Anthropic API key
-2. Create an organization with your company name and domain
-3. Run the onboarding flow — Pressroom crawls your domain and synthesizes a company profile
-4. Configure scout sources (HN keywords, subreddits, RSS feeds)
-5. Run your first scout to pull signals
+## MCP integration
 
-## Deploy to Fly.io
+Pressroom also works headless via the MCP server. Connect it to Claude Code to run the full pipeline from your terminal. See [MCP setup](mcp/setup.md).
 
-```bash
-fly launch --name pressroomhq --region sea --no-deploy
-fly volumes create pressroom_data --size 1 --region sea
-fly secrets set ANTHROPIC_API_KEY=sk-ant-...
-./scripts/fly-deploy.sh
-```
+## Next steps
 
-## MCP server setup
-
-See [MCP server setup](mcp/setup.md) for connecting Pressroom to Claude Code as an MCP server.
-
-## First pipeline run
-
-Once onboarded, run the full pipeline:
-
-1. **Scout** — Pull signals from configured sources
-2. **Generate** — Create content across channels (blog, LinkedIn, X, email, etc.)
-3. **Review** — Approve, edit, or spike content in the queue
-4. **Publish** — Push approved content to connected platforms
-
-This can be done through the web UI or via the [MCP tools](mcp/tools.md).
+- [Scout and signals](guides/scout-and-signals.md) — Learn about SIGINT and Wire pipelines
+- [Story workbench](guides/story-workbench.md) — Curate signals into editorial stories
+- [Voice and skills](guides/voice-and-skills.md) — Fine-tune your content voice
+- [API reference](api/reference.md) — Full endpoint documentation

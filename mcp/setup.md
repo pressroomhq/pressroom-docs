@@ -1,15 +1,16 @@
 # MCP server setup
 
-The Pressroom MCP server exposes the full Pressroom pipeline as 57 tools for Claude Code or any MCP-compatible client.
+The Pressroom MCP server gives Claude Code (or any MCP-compatible client) headless access to the full Pressroom pipeline — 57 tools for scouting, generating, auditing, publishing, and more.
 
 ## Prerequisites
 
 - Python 3.10+
-- A running Pressroom backend (`http://localhost:8000` by default)
+- A Pressroom account with an API URL (found in Settings)
 
-## Installation
+## Install
 
 ```bash
+git clone https://github.com/pressroomhq/pressroom-mcp.git
 cd pressroom-mcp
 ./install.sh
 ```
@@ -23,12 +24,12 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-## Configuration
+## Configure
 
-Edit `.env`:
+Edit `.env` and set your Pressroom API URL:
 
 ```
-PRESSROOM_URL=http://localhost:8000
+PRESSROOM_URL=https://api.pressroom.dev
 ```
 
 ## Connect to Claude Code
@@ -42,42 +43,30 @@ Add to `~/.claude/settings.json`:
       "command": "/path/to/pressroom-mcp/venv/bin/python",
       "args": ["/path/to/pressroom-mcp/server.py"],
       "env": {
-        "PRESSROOM_URL": "http://localhost:8000"
+        "PRESSROOM_URL": "https://api.pressroom.dev"
       }
     }
   }
 }
 ```
 
-## Run standalone
+Replace the paths with the actual location of your clone.
 
-```bash
-source venv/bin/activate
-python server.py
-```
+## Verify
 
-## Test
+Once configured, Claude Code can use all 57 Pressroom tools. Try:
 
-With the Pressroom backend running:
+> "List my Pressroom orgs"
+> "Scout for new signals in org 1"
+> "Generate LinkedIn content from the latest signals"
 
-```bash
-python test_server.py
-```
-
-Tests all 57 tools against the live API.
-
-## Architecture
-
-The MCP server is a thin HTTP client layer over the Pressroom REST API:
+## How it works
 
 ```
-Claude Code → MCP Protocol → pressroom-mcp/server.py → HTTP → pressroom-app API
+Claude Code → MCP Protocol → pressroom-mcp → HTTPS → Pressroom API
 ```
 
-- Uses `httpx.AsyncClient` with 120-second timeout
-- Org context passed via `X-Org-Id` header
-- All tools return formatted strings (not raw JSON)
-- Error handling returns descriptive messages
+The MCP server is a thin client that translates tool calls into Pressroom API requests. Org context is passed via the `X-Org-Id` header. All tools return human-readable formatted strings.
 
 ## Dependencies
 

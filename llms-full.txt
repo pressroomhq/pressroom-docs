@@ -12,16 +12,13 @@ Pressroom is a marketing automation platform that:
 5. Manages approval workflows with spike/edit/schedule capabilities
 6. Publishes to multiple platforms via social integrations
 
-## Architecture
+## Platform
 
-- Backend: FastAPI (Python 3.10+), 37 API route files, 19 service files
-- Frontend: React SPA (Vite), 20+ components
-- Database: SQLite (async via aiosqlite), 20+ tables
-- Optional: DreamFactory backend for enterprise data integration
-- AI: Claude Sonnet (configurable) for generation, Claude Haiku for fast tasks, Voyage for embeddings
-- MCP Server: 57 tools for headless access via Claude Code or any MCP client
-- Deployment: Fly.io (Docker), local development with uvicorn
-- Multi-tenant: all requests scoped by X-Org-Id header
+Pressroom is a hosted platform at pressroom.dev. Access via:
+- Web dashboard — day-to-day content workflow, approvals, publishing
+- REST API at api.pressroom.dev — custom integrations and automation
+- MCP server (57 tools) — headless access via Claude Code or any MCP client
+- Multi-tenant: all data isolated per organization
 
 ## Core pipeline
 
@@ -233,20 +230,7 @@ Key settings: voice_persona, voice_audience, voice_tone, voice_brand_keywords, o
 
 ## MCP Server (57 tools)
 
-The MCP server at pressroom-mcp/ provides headless access to the full Pressroom pipeline via any MCP-compatible client.
-
-### Setup
-```json
-{
-  "mcpServers": {
-    "pressroom": {
-      "command": "/path/to/venv/bin/python",
-      "args": ["/path/to/pressroom-mcp/server.py"],
-      "env": {"PRESSROOM_URL": "http://localhost:8000"}
-    }
-  }
-}
-```
+The MCP server provides headless access to the full Pressroom pipeline via Claude Code or any MCP-compatible client. Install from github.com/pressroomhq/pressroom-mcp and point it at your Pressroom API URL.
 
 ### Tool list
 
@@ -312,8 +296,6 @@ Princeton research-based visibility factors for AI citation:
 - Vocabulary diversity: +15%
 - Fluency: +15-30%
 
-## Environment variables
+## Integrations
 
-Required: ANTHROPIC_API_KEY, DATABASE_URL
-Optional: GITHUB_TOKEN, LINKEDIN_CLIENT_ID, LINKEDIN_CLIENT_SECRET, FACEBOOK_APP_ID, FACEBOOK_APP_SECRET, VOYAGE_API_KEY, DF_BASE_URL, DF_API_KEY, GITHUB_WEBHOOK_SECRET
-Models: CLAUDE_MODEL (default claude-sonnet-4-6), CLAUDE_MODEL_FAST (default claude-haiku-4-5-20251001)
+Configured in the Settings dashboard: GitHub (token), LinkedIn (OAuth), Facebook (OAuth), HubSpot (API key), DreamFactory (URL + API key), Slack, Medium.

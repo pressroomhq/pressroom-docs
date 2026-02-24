@@ -4,11 +4,7 @@
 
 GitHub integration powers several features:
 
-**Signal scouting** — Monitor repos for releases and commits:
-```
-# Scout config
-scout_github_repos = "owner/repo1,owner/repo2"
-```
+**Signal scouting** — Monitor repos for releases and commits. Add repos in **Settings > Scout Sources**.
 
 **Wire sources** — Track your own repos:
 ```
@@ -32,17 +28,16 @@ POST /api/team/discover
 POST /api/webhook/github
 ```
 
-**Setup:** Set `GITHUB_TOKEN` in environment or via settings.
+**Setup:** Connect GitHub in **Settings > Integrations** with a personal access token.
 
 ## LinkedIn
 
 Publish approved content directly to LinkedIn.
 
-**OAuth setup:**
-1. Create a LinkedIn app at developers.linkedin.com
-2. Set `LINKEDIN_CLIENT_ID` and `LINKEDIN_CLIENT_SECRET`
-3. Complete OAuth flow: `POST /api/linkedin/authorize`
-4. Verify connection: `GET /api/linkedin/profile`
+**Setup:**
+1. Go to **Settings > Integrations > LinkedIn**
+2. Click **Connect LinkedIn** to start the OAuth flow
+3. Authorize Pressroom to post on your behalf
 
 **Publishing:** When you publish content with channel `linkedin`, it posts to the connected LinkedIn profile.
 
@@ -50,10 +45,10 @@ Publish approved content directly to LinkedIn.
 
 Publish to Facebook pages.
 
-**OAuth setup:**
-1. Create a Facebook app at developers.facebook.com
-2. Set `FACEBOOK_APP_ID` and `FACEBOOK_APP_SECRET`
-3. Complete OAuth flow: `POST /api/facebook/authorize`
+**Setup:**
+1. Go to **Settings > Integrations > Facebook**
+2. Click **Connect Facebook** to start the OAuth flow
+3. Select the page you want to publish to
 
 **Publishing:** Content with channel `facebook` posts to the connected page.
 
@@ -85,22 +80,11 @@ Useful for alerting the team when new content is ready for review.
 
 ## DreamFactory
 
-Optional backend data layer. When configured, Pressroom can read customer data from DreamFactory services (CRM, analytics, support) and use it as intelligence during content generation.
+Optional data integration. When connected, Pressroom can read customer data from DreamFactory services (CRM, analytics, support) and use it as intelligence during content generation.
 
-**Setup:**
-```
-DF_BASE_URL=http://localhost:8080
-DF_API_KEY=your-key
-```
+**Setup:** Go to **Settings > Integrations > DreamFactory** and enter your DreamFactory URL and API key.
 
-**Service discovery:**
-```
-POST /api/onboard/df-classify
-```
-
-Introspects DreamFactory to discover and classify available data services.
-
-**Dual-mode data layer:** When DreamFactory is available, the data layer routes through it. Otherwise falls back to SQLite.
+**Service discovery:** During onboarding, Pressroom introspects DreamFactory to discover and classify available data services (databases, social connectors, analytics).
 
 ## Connection status
 
