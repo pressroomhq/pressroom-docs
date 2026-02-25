@@ -177,6 +177,30 @@ Body: `{"publish_at": "2025-01-15T09:00:00Z"}`
 DELETE /api/content/{content_id}
 ```
 
+### List published content performance
+
+```
+GET /api/content/published/performance
+```
+
+Returns performance metrics (views, likes, comments, shares) for all published content.
+
+### Get content performance
+
+```
+GET /api/content/{content_id}/performance
+```
+
+Returns post-publish metrics for a specific content item.
+
+### Fetch content performance
+
+```
+POST /api/content/{content_id}/fetch-performance
+```
+
+Triggers a fresh fetch of performance metrics from the publishing platform (LinkedIn, Dev.to).
+
 ---
 
 ## Stories
@@ -520,14 +544,6 @@ Query params:
 - `audit_type` (str) — "seo" or "readme"
 - `limit` (int, default 20)
 
-### Scoreboard
-
-```
-GET /api/scoreboard
-```
-
-Returns all orgs ranked by SEO score, AI citability, content activity.
-
 ---
 
 ## SEO PR Pipeline
@@ -659,6 +675,54 @@ GET /api/youtube/scripts
 GET /api/youtube/scripts/{script_id}/export
 ```
 
+### Update script
+
+```
+PATCH /api/youtube/scripts/{script_id}
+```
+
+Body: `{title?, sections?, talking_points?, lower_thirds?}`
+
+### Delete script
+
+```
+DELETE /api/youtube/scripts/{script_id}
+```
+
+### Render video
+
+```
+POST /api/youtube/scripts/{script_id}/render
+```
+
+Triggers Remotion rendering pipeline for the script. Returns a render job ID.
+
+### Render chyron
+
+```
+POST /api/youtube/render-chyron
+```
+
+Body: `{"text": "Lower third text", "style": "default"}`
+
+Renders a standalone brand chyron/lower-third overlay.
+
+### Upload footage
+
+```
+POST /api/youtube/scripts/{script_id}/upload-footage
+```
+
+Upload raw footage or b-roll to associate with a script. Accepts multipart form data.
+
+### Publish rendered video
+
+```
+POST /api/youtube/scripts/{script_id}/publish-rendered
+```
+
+Uploads the rendered video to YouTube with metadata from the script (title, description, tags).
+
 ---
 
 ## Onboarding
@@ -748,6 +812,52 @@ POST /api/team/discover
 ```
 
 Auto-discovers members from GitHub org and company pages.
+
+### Analyze voice
+
+```
+POST /api/team/{member_id}/analyze-voice
+```
+
+Runs voice analysis on the team member's writing samples. Generates a voice profile (persona, tone, vocabulary patterns) from their existing content.
+
+### Link GitHub profile
+
+```
+POST /api/team/link-github
+```
+
+Body: `{"member_id": 5, "github_username": "janesmith"}`
+
+Links a team member to their GitHub profile for gist publishing and profile enrichment.
+
+### Check gist readiness
+
+```
+GET /api/team/gist-check
+```
+
+Returns which team members have linked GitHub accounts and are ready for gist generation.
+
+### Generate gist
+
+```
+POST /api/team/{member_id}/generate-gist
+```
+
+Body: `{"content_id": 42}` or `{"brief": "Topic description"}`
+
+Generates a GitHub gist draft from content or a brief, using the team member's voice profile.
+
+### Publish gist
+
+```
+POST /api/team/{member_id}/publish-gist
+```
+
+Body: `{"gist_id": "abc123"}`
+
+Publishes a generated gist to the team member's linked GitHub account.
 
 ---
 
@@ -900,11 +1010,406 @@ Handles push, release, and other GitHub events.
 
 ---
 
+## Google Search Console
+
+### Upload service account
+
+```
+POST /api/gsc/service-account
+```
+
+Body: `{"credentials": {...}}` — Google service account JSON credentials for GSC access.
+
+### Connection status
+
+```
+GET /api/gsc/status
+```
+
+Returns whether GSC is connected and which properties are accessible.
+
+### List properties
+
+```
+GET /api/gsc/properties
+```
+
+Returns all verified GSC properties (domains and URL prefixes).
+
+### Set active property
+
+```
+PUT /api/gsc/property
+```
+
+Body: `{"property_url": "sc-domain:example.com"}`
+
+Sets the active GSC property for analytics queries.
+
+### Search analytics
+
+```
+GET /api/gsc/analytics
+```
+
+Query params:
+- `start_date` (str) — ISO date (default: 28 days ago)
+- `end_date` (str) — ISO date (default: today)
+- `dimensions` (str) — Comma-separated: "query", "page", "country", "device"
+- `row_limit` (int, default 100)
+
+Returns search performance data (clicks, impressions, CTR, position).
+
+### List sitemaps
+
+```
+GET /api/gsc/sitemaps
+```
+
+Returns submitted sitemaps and their status.
+
+### Inspect URL
+
+```
+POST /api/gsc/inspect
+```
+
+Body: `{"url": "https://example.com/page"}`
+
+Returns index coverage status, crawl info, and mobile usability for a specific URL.
+
+### Summary
+
+```
+GET /api/gsc/summary
+```
+
+Returns a high-level summary of GSC data: total clicks, impressions, average CTR, average position.
+
+### Blog performance with GSC
+
+```
+GET /api/gsc/blog-performance
+```
+
+Query params:
+- `blog_url` (str) — Blog base URL to filter by
+- `days` (int, default 28)
+
+Returns GSC search analytics filtered to blog content, with per-post breakdowns.
+
+---
+
+## Blog Management
+
+### Scrape blog posts
+
+```
+POST /api/blog/scrape
+```
+
+Body: `{"url": "https://blog.example.com"}`
+
+Crawls a blog URL and imports discovered posts into the blog content library.
+
+### List blog posts
+
+```
+GET /api/blog/posts
+```
+
+Query params:
+- `limit` (int, default 50)
+
+Returns scraped/imported blog posts.
+
+### Delete blog post
+
+```
+DELETE /api/blog/posts/{post_id}
+```
+
+---
+
+## Brand
+
+### Scrape brand assets
+
+```
+POST /api/brand/scrape
+```
+
+Body: `{"domain": "example.com"}`
+
+Auto-discovers brand assets (logos, colors, fonts, social links) from a domain crawl.
+
+### Crawl target for brand
+
+```
+POST /api/brand/crawl-target
+```
+
+Body: `{"url": "https://example.com/brand", "type": "brand_page"}`
+
+Crawls a specific URL to extract brand assets.
+
+### Get brand data
+
+```
+GET /api/brand/{org_id}
+```
+
+Returns discovered brand assets, colors, logos for an organization.
+
+---
+
+## Medium
+
+### Publish to Medium
+
+```
+POST /api/medium/publish
+```
+
+Body: `{"content_id": 42, "publish_status": "draft"}`
+
+Publishes a content item to Medium as a draft. Requires Medium integration token in settings.
+
+---
+
+## Site Properties
+
+### List properties
+
+```
+GET /api/properties
+```
+
+Returns SEO site properties (domains, blog URLs) configured for auditing workflows.
+
+### Create property
+
+```
+POST /api/properties
+```
+
+Body: `{"domain": "example.com", "blog_url": "https://blog.example.com", "label": "Main Site"}`
+
+### Update property
+
+```
+PUT /api/properties/{property_id}
+```
+
+Body: `{domain?, blog_url?, label?}`
+
+### Delete property
+
+```
+DELETE /api/properties/{property_id}
+```
+
+---
+
+## Token Usage
+
+### Current usage
+
+```
+GET /api/usage
+```
+
+Returns API token consumption broken down by operation type.
+
+### Usage history
+
+```
+GET /api/usage/history
+```
+
+Query params:
+- `days` (int, default 30)
+- `granularity` (str) — "daily" or "hourly"
+
+Returns token usage over time.
+
+---
+
+## Activity Log
+
+### Create log entry
+
+```
+POST /api/log
+```
+
+Body: `{"action": "pipeline_run", "details": {...}}`
+
+### List log entries
+
+```
+GET /api/log
+```
+
+Query params:
+- `limit` (int, default 100)
+- `action` (str, optional) — Filter by action type
+
+Returns the war room log of all platform actions.
+
+---
+
+## Slack
+
+### Test Slack connection
+
+```
+POST /api/slack/test
+```
+
+Sends a test message to verify the configured Slack webhook.
+
+### Notify for content item
+
+```
+POST /api/slack/notify/{content_id}
+```
+
+Sends a Slack notification for a specific content item.
+
+### Notify content queue
+
+```
+POST /api/slack/notify-queue
+```
+
+Pushes the current content queue summary to the configured Slack channel.
+
+---
+
+## Data Sources
+
+### List data sources
+
+```
+GET /api/datasources
+```
+
+Returns configured external data source connections.
+
+### Create data source
+
+```
+POST /api/datasources
+```
+
+Body:
+```json
+{
+  "name": "My API Source",
+  "type": "rest_api",
+  "config": {"base_url": "https://api.example.com", "auth_header": "Bearer ..."}
+}
+```
+
+Types: `"mcp"`, `"rest_api"`
+
+### Update data source
+
+```
+PUT /api/datasources/{datasource_id}
+```
+
+Body: `{name?, config?}`
+
+### Delete data source
+
+```
+DELETE /api/datasources/{datasource_id}
+```
+
+### Test data source
+
+```
+POST /api/datasources/{datasource_id}/test
+```
+
+Tests connectivity to the configured data source.
+
+---
+
+## Content Import
+
+### Paste import
+
+```
+POST /api/import/paste
+```
+
+Body: `{"text": "Content to import...", "title": "Optional title", "channel": "blog"}`
+
+Imports pasted text as a content item.
+
+### File import
+
+```
+POST /api/import/file
+```
+
+Accepts multipart form data with a file upload. Supported formats: `.txt`, `.md`, `.html`, `.docx`.
+
+### Import templates
+
+```
+GET /api/import/templates
+```
+
+Returns available import templates for structured content import.
+
+---
+
+## Company Audit
+
+### Get company audit
+
+```
+GET /api/company/audit
+```
+
+Returns the most recent company-level audit results.
+
+### Run company audit
+
+```
+POST /api/company/audit
+```
+
+Triggers a comprehensive company audit covering SEO, brand presence, and AI visibility.
+
+---
+
+## Scoreboard
+
+### Org scoreboard
+
+```
+GET /api/scoreboard
+```
+
+Returns all orgs ranked by SEO score, AI citability, content activity.
+
+### Team activity scoreboard
+
+```
+GET /api/scoreboard/{org_id}/team-activity
+```
+
+Returns per-team-member activity stats (content generated, published, approved) for an organization.
+
+---
+
 ## Other
 
 ```
-POST /api/slack/notify    — Send Slack notification
 POST /api/hubspot/sync    — Sync to HubSpot
-GET /api/usage            — Token usage tracking
-GET /api/log              — Activity log
 ```

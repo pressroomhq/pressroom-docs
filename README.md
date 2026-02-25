@@ -2,7 +2,7 @@
 
 AI-powered marketing content engine. Signals come in, content goes out.
 
-Pressroom monitors signal sources (Hacker News, Reddit, GitHub, RSS), identifies relevant stories using Claude AI, generates ready-to-publish content across channels, and publishes to LinkedIn, Facebook, HubSpot, and more.
+Pressroom monitors signal sources (Hacker News, Reddit, GitHub, RSS, Google Search Console), identifies relevant stories using Claude AI, generates ready-to-publish content across channels, and publishes to LinkedIn, Dev.to, Medium, Facebook, HubSpot, YouTube, and more.
 
 ## How it works
 
@@ -17,7 +17,7 @@ Sources (HN, Reddit, GitHub, RSS)
         |
     [ Queue ]          Review, edit, approve, or spike
         |
-    [ Publish ]        Push to LinkedIn, X, blog, email, YouTube
+    [ Publish ]        Push to LinkedIn, X, Dev.to, blog, Medium, email, YouTube
 ```
 
 ## Documentation
@@ -39,12 +39,15 @@ Sources (HN, Reddit, GitHub, RSS)
 - [Voice and skills](guides/voice-and-skills.md) — Voice profiles, the humanizer, and custom skills
 - [AI visibility](guides/ai-visibility.md) — Track which AI models cite your content
 - [Integrations](guides/integrations.md) — GitHub, LinkedIn, Facebook, HubSpot, DreamFactory
+- [Video studio](guides/video-studio.md) — YouTube scripts, Remotion rendering, video upload
+- [GSC integration](guides/gsc-integration.md) — Google Search Console analytics and URL inspection
+- [Blog and publishing](guides/blog-and-publishing.md) — Blog scraping, Medium, Slack, multi-channel publishing
 
 ### Reference
 
 - [API reference](api/reference.md) — All REST endpoints with parameters and response shapes
 - [MCP server setup](mcp/setup.md) — Connect Pressroom to Claude Code via MCP
-- [MCP tools reference](mcp/tools.md) — All 57 MCP tools with parameters and usage
+- [MCP tools reference](mcp/tools.md) — All ~100 MCP tools with parameters and usage
 
 ### LLM-optimized
 

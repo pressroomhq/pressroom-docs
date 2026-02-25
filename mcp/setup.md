@@ -1,6 +1,6 @@
 # MCP server setup
 
-The Pressroom MCP server gives Claude Code (or any MCP-compatible client) headless access to the full Pressroom pipeline — 57 tools for scouting, generating, auditing, publishing, and more.
+The Pressroom MCP server gives Claude Code (or any MCP-compatible client) headless access to the full Pressroom pipeline — ~100 tools for scouting, generating, auditing, publishing, and more.
 
 ## Prerequisites
 
@@ -58,7 +58,7 @@ Replace the paths with the actual location of your clone.
 
 ## Verify
 
-Once configured, Claude Code can use all 57 Pressroom tools. Try:
+Once configured, Claude Code can use all ~100 Pressroom tools. Try:
 
 > "List my Pressroom orgs"
 > "Scout for new signals in org 1"

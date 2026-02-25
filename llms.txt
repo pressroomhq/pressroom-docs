@@ -2,21 +2,21 @@
 
 > AI-powered marketing content engine. Signals come in, content goes out.
 
-Pressroom monitors signal sources (Hacker News, Reddit, GitHub, RSS), identifies relevant stories using Claude AI, generates ready-to-publish content across channels (blog, LinkedIn, X, email, YouTube), removes AI patterns via humanization, and publishes to connected platforms.
+Pressroom monitors signal sources (Hacker News, Reddit, GitHub, RSS), identifies relevant stories using Claude AI, generates ready-to-publish content across channels (blog, LinkedIn, X, Dev.to, email, YouTube, GitHub Gist), removes AI patterns via humanization, and publishes to connected platforms.
 
 Pressroom is a hosted platform at pressroom.com with a web dashboard, REST API, and MCP server.
 
 ## Core pipeline
 
-Sources → Scout → Signals → Stories → Generate → Humanize → Queue → Approve → Publish
+Sources → Scout → Signals → Stories → Generate → Humanize → Queue → Approve → Publish → Track Performance
 
 ## Content channels
 
-linkedin, x_thread, facebook, blog, release_email, newsletter, yt_script
+linkedin, devto, x_thread, facebook, blog, release_email, newsletter, yt_script, github_gist
 
 ## Signal sources
 
-github_release, github_commit, hackernews, reddit, rss, web_search, trend
+github_release, github_commit, hackernews, reddit, rss, web_search, trend, gsc
 
 ## Key features
 
@@ -31,16 +31,30 @@ github_release, github_commit, hackernews, reddit, rss, web_search, trend
 - AI Visibility: Track LLM citations across providers
 - Competitive Intel: Compare SEO/citation scores vs competitors
 - Skills: Custom Claude prompt templates (humanizer, seo_geo, taste)
+- Channel Skills: 8 channel-specific generation templates (LinkedIn, Dev.to, blog, newsletter, X thread, GitHub gist, release email, YouTube script)
 - Analytics: Signal volume, content stats, approval rates
-- Team: Member management with per-person voice profiles
+- Team: Member management with per-person voice profiles, voice analysis, GitHub gist publishing
 - Email: Draft composition from content items
-- YouTube: Script generation with Remotion export
+- YouTube / Video Studio: Script generation → Remotion rendering → video upload to YouTube
+- Google Search Console: Search analytics, URL inspection, blog performance tracking
+- Content Performance: Post-publish metrics (views, likes, comments, shares) from LinkedIn, Dev.to
+- Blog Management: Scrape existing blogs, manage content library
+- Brand Scraping: Auto-discover brand assets, colors, logos from domain crawl
+- Medium Publishing: Publish content as Medium drafts
+- Company Assets: CRUD for company logos, images, brand materials
+- Site Properties: SEO properties (domains, blog URLs) for auditing
+- Token Usage: Monitor API token consumption by operation and over time
+- Activity Log: War room log of all platform actions
+- Slack Notifications: Push content queue to Slack channels
+- Data Sources: Custom external data source connections (MCP, REST API)
+- Content Import: Paste text or upload files to import as content
+- Scoreboard: Multi-org rankings and per-team-member activity stats
 
 ## Access methods
 
 - Web dashboard at app.pressroom.com
 - REST API at app.pressroom.com
-- MCP server (57 tools) for Claude Code integration
+- MCP server (~100 tools) for Claude Code integration
 
 ## Documentation
 
@@ -53,6 +67,9 @@ github_release, github_commit, hackernews, reddit, rss, web_search, trend
 - Voice and skills: guides/voice-and-skills.md
 - AI visibility: guides/ai-visibility.md
 - Integrations: guides/integrations.md
+- Video studio: guides/video-studio.md
+- GSC integration: guides/gsc-integration.md
+- Blog and publishing: guides/blog-and-publishing.md
 - API reference: api/reference.md
 - MCP setup: mcp/setup.md
 - MCP tools: mcp/tools.md

@@ -5,19 +5,21 @@
 ## What Pressroom does
 
 Pressroom is a marketing automation platform that:
-1. Monitors signal sources (Hacker News, Reddit, GitHub, RSS) for relevant industry signals
+1. Monitors signal sources (Hacker News, Reddit, GitHub, RSS, Google Search Console) for relevant industry signals
 2. Identifies relevant stories using Claude AI with company-specific relevance scoring
-3. Generates ready-to-publish content across channels (blog, LinkedIn, X/Twitter, newsletters, emails, YouTube scripts)
+3. Generates ready-to-publish content across channels (blog, LinkedIn, X/Twitter, Dev.to, newsletters, emails, YouTube scripts, GitHub Gists)
 4. Removes AI-generation patterns via humanization to make content sound authentic
 5. Manages approval workflows with spike/edit/schedule capabilities
 6. Publishes to multiple platforms via social integrations
+7. Tracks post-publish performance (views, likes, comments, shares) from LinkedIn, Dev.to
+8. Renders video from YouTube scripts via Remotion pipeline and uploads to YouTube
 
 ## Platform
 
 Pressroom is a hosted platform at app.pressroom.com. Access via:
 - Web dashboard at app.pressroom.com — day-to-day content workflow, approvals, publishing
 - REST API at app.pressroom.com — custom integrations and automation
-- MCP server (57 tools) — headless access via Claude Code or any MCP client
+- MCP server (~100 tools) — headless access via Claude Code or any MCP client
 - Multi-tenant: all data isolated per organization
 
 ## Authentication
@@ -33,7 +35,7 @@ Tokens are created in Settings > API Tokens. Each token is scoped to an organiza
 ## Core pipeline
 
 ```
-Sources (HN, Reddit, GitHub, RSS) → Scout (pull + filter) → Signals → Stories (curate + angle) → Generate (brief + content) → Humanize (remove AI tells) → Queue (review) → Approve → Publish (LinkedIn, X, blog, email, YouTube)
+Sources (HN, Reddit, GitHub, RSS, GSC) → Scout (pull + filter) → Signals → Stories (curate + angle) → Generate (brief + content) → Humanize (remove AI tells) → Queue (review) → Approve → Publish (LinkedIn, X, Dev.to, blog, Medium, email, YouTube) → Track Performance
 ```
 
 ## Content channels
@@ -41,16 +43,18 @@ Sources (HN, Reddit, GitHub, RSS) → Scout (pull + filter) → Signals → Stor
 | Channel | Format |
 |---------|--------|
 | linkedin | Professional post with hooks (200-300 words) |
+| devto | Dev.to article with frontmatter |
 | x_thread | Thread of short posts (3-5 tweets) |
 | facebook | Social post (150-250 words) |
 | blog | Long-form article with headers (800-1500 words) |
 | release_email | Email with subject line (300-500 words) |
 | newsletter | Digest format (500-800 words) |
 | yt_script | Script with hook, sections, talking points (1000-2000 words) |
+| github_gist | GitHub gist with technical explanation |
 
 ## Content status workflow
 
-generating → queued → approved → published
+generating → queued → approved → published → tracked
                   ↘ spiked
 
 ## Signal types
@@ -64,15 +68,16 @@ generating → queued → approved → published
 | rss | FeedParser |
 | web_search | WebFetch |
 | trend | Trend discovery |
+| gsc | Google Search Console data |
 
 ## Data model
 
 Core: organizations, signals, content, stories, story_signals, briefs, settings
 SIGINT: sources, org_sources, raw_signals, org_fingerprints
 Wire: wire_sources, wire_signals
-Supporting: team_members, blog_posts, company_assets, audit_results, seo_pr_runs, site_properties, email_drafts, token_usage, ai_visibility_questions, ai_visibility_results, competitor_audits
+Supporting: team_members, blog_posts, company_assets, site_properties, audit_results, seo_pr_runs, email_drafts, token_usage, activity_log, ai_visibility_questions, ai_visibility_results, competitor_audits, brand_assets, gsc_data, data_sources, scoreboard
 
-## REST API endpoints (199 total across 37 route files)
+## REST API endpoints
 
 ### Organizations
 - GET /api/orgs — List all organizations
@@ -102,6 +107,11 @@ Supporting: team_members, blog_posts, company_assets, audit_results, seo_pr_runs
 - POST /api/content/{id}/schedule — Schedule for auto-publish
   - Body: {publish_at: ISO datetime}
 - DELETE /api/content/{id} — Spike content
+
+### Content Performance
+- GET /api/content/published/performance — All published content metrics
+- GET /api/content/{id}/performance — Single content item metrics
+- POST /api/content/{id}/fetch-performance — Fetch fresh metrics from platform
 
 ### Stories
 - GET /api/stories — List stories (query: limit)
@@ -165,7 +175,6 @@ Key settings: voice_persona, voice_audience, voice_tone, voice_brand_keywords, o
 - POST /api/audit/seo — Run audit {domain} (query: deep)
 - POST /api/audit/readme — Audit README {repo}
 - GET /api/audit/history — Past audits (query: audit_type, limit)
-- GET /api/scoreboard — All orgs ranked by SEO score
 
 ### SEO PR Pipeline
 - POST /api/seo-pr/run — Start run {repo_url, domain, base_branch}
@@ -188,10 +197,40 @@ Key settings: voice_persona, voice_audience, voice_tone, voice_brand_keywords, o
 - GET /api/analytics/dashboard — Full dashboard payload
   - Response: {signals: {total, today, week}, content: {queued, approved, published, spiked}, approval_rate, top_signals, top_spiked}
 
-### YouTube
+### YouTube / Video Studio
 - POST /api/youtube/generate — Generate script {content_id, brief}
 - GET /api/youtube/scripts — List scripts
 - GET /api/youtube/scripts/{id}/export — Export as Remotion JSON
+- PATCH /api/youtube/scripts/{id} — Update script
+- DELETE /api/youtube/scripts/{id} — Delete script
+- POST /api/youtube/scripts/{id}/render — Trigger Remotion video rendering
+- POST /api/youtube/render-chyron — Render brand chyron {text, style}
+- POST /api/youtube/scripts/{id}/upload-footage — Upload footage (multipart)
+- POST /api/youtube/scripts/{id}/publish-rendered — Publish rendered video to YouTube
+
+### Google Search Console
+- POST /api/gsc/service-account — Upload GSC service account credentials
+- GET /api/gsc/status — Check GSC connection status
+- GET /api/gsc/properties — List GSC properties
+- PUT /api/gsc/property — Set active property {property_url}
+- GET /api/gsc/analytics — Search analytics (query: start_date, end_date, dimensions, row_limit)
+- GET /api/gsc/sitemaps — List submitted sitemaps
+- POST /api/gsc/inspect — Inspect URL index status {url}
+- GET /api/gsc/summary — High-level search summary
+- GET /api/gsc/blog-performance — Blog search analytics (query: blog_url, days)
+
+### Blog Management
+- POST /api/blog/scrape — Scrape blog posts {url}
+- GET /api/blog/posts — List blog posts (query: limit)
+- DELETE /api/blog/posts/{id} — Delete blog post
+
+### Brand
+- POST /api/brand/scrape — Scrape brand assets from domain {domain}
+- POST /api/brand/crawl-target — Crawl specific URL for brand assets {url, type}
+- GET /api/brand/{org_id} — Get brand data
+
+### Medium
+- POST /api/medium/publish — Publish to Medium {content_id, publish_status}
 
 ### Onboarding
 - POST /api/onboard/crawl — Crawl domain {domain}
@@ -206,6 +245,11 @@ Key settings: voice_persona, voice_audience, voice_tone, voice_brand_keywords, o
 - PUT /api/team/{id} — Update member
 - DELETE /api/team/{id} — Remove member
 - POST /api/team/discover — Auto-discover from GitHub/web
+- POST /api/team/{id}/analyze-voice — Run voice analysis on member's writing
+- POST /api/team/link-github — Link member to GitHub {member_id, github_username}
+- GET /api/team/gist-check — Check which members can publish gists
+- POST /api/team/{id}/generate-gist — Generate GitHub gist {content_id, brief}
+- POST /api/team/{id}/publish-gist — Publish gist to GitHub {gist_id}
 
 ### Email
 - POST /api/email/drafts/compose — Compose from content {content_id}
@@ -222,6 +266,12 @@ Key settings: voice_persona, voice_audience, voice_tone, voice_brand_keywords, o
 - DELETE /api/assets/{id} — Remove asset
 - POST /api/assets/github/sync-orgs — Sync GitHub org assets
 
+### Site Properties
+- GET /api/properties — List site properties
+- POST /api/properties — Create property {domain, blog_url, label}
+- PUT /api/properties/{id} — Update property
+- DELETE /api/properties/{id} — Delete property
+
 ### Skills
 - GET /api/skills — List skills
 - GET /api/skills/{name} — Read skill
@@ -230,15 +280,44 @@ Key settings: voice_persona, voice_audience, voice_tone, voice_brand_keywords, o
 - DELETE /api/skills/{name} — Delete skill (core protected)
 - POST /api/skills/invoke/{name} — Invoke skill {text}
 
+### Token Usage
+- GET /api/usage — Current token usage by operation
+- GET /api/usage/history — Usage over time (query: days, granularity)
+
+### Activity Log
+- POST /api/log — Create log entry {action, details}
+- GET /api/log — List log entries (query: limit, action)
+
+### Slack
+- POST /api/slack/test — Test Slack webhook
+- POST /api/slack/notify/{id} — Notify for content item
+- POST /api/slack/notify-queue — Push queue summary to Slack
+
+### Data Sources
+- GET /api/datasources — List data sources
+- POST /api/datasources — Create data source {name, type, config}
+- PUT /api/datasources/{id} — Update data source
+- DELETE /api/datasources/{id} — Delete data source
+- POST /api/datasources/{id}/test — Test data source connectivity
+
+### Content Import
+- POST /api/import/paste — Import pasted text {text, title, channel}
+- POST /api/import/file — Upload file import (multipart)
+- GET /api/import/templates — List import templates
+
+### Company Audit
+- GET /api/company/audit — Get company audit results
+- POST /api/company/audit — Run company audit
+
+### Scoreboard
+- GET /api/scoreboard — All orgs ranked by SEO score and activity
+- GET /api/scoreboard/{org_id}/team-activity — Per-member activity stats
+
 ### Other
 - POST /api/webhook/github — GitHub webhook handler
-- POST /api/slack/notify — Send Slack notification
 - POST /api/hubspot/sync — Sync to HubSpot
-- POST /api/medium/publish — Publish to Medium
-- GET /api/usage — Token usage tracking
-- GET /api/log — Activity log
 
-## MCP Server (57 tools)
+## MCP Server (~100 tools)
 
 The MCP server provides headless access to the full Pressroom pipeline via Claude Code or any MCP-compatible client. Install from github.com/pressroomhq/pressroom-mcp. Configure PRESSROOM_URL and PRESSROOM_API_KEY in .env.
 
@@ -250,6 +329,8 @@ Core pipeline: pressroom_scout(org_id, since_hours=24), pressroom_generate(org_i
 
 Content: pressroom_list_content(org_id, status, limit), pressroom_get_content(content_id), pressroom_spike_content(org_id, content_ids), pressroom_edit_content(org_id, content_id, body, headline), pressroom_humanize_content(org_id, content_id), pressroom_schedule_content(org_id, content_id, publish_at)
 
+Content performance: pressroom_content_performance(org_id), pressroom_fetch_performance(content_id)
+
 Signals: pressroom_list_signals(org_id, limit)
 
 Stories: pressroom_list_stories(org_id, limit), pressroom_create_story(org_id, title, angle, editorial_notes, signal_ids), pressroom_get_story(org_id, story_id), pressroom_add_signal_to_story(org_id, story_id, signal_id, editor_notes), pressroom_generate_from_story(org_id, story_id, channels, team_member_id), pressroom_discover_signals(org_id, story_id, mode)
@@ -260,7 +341,7 @@ SIGINT sources: pressroom_list_sources(type, active_only), pressroom_create_sour
 
 Settings: pressroom_get_settings(org_id), pressroom_update_settings(org_id, settings), pressroom_connection_status(org_id)
 
-SEO audit: pressroom_audit(org_id, domain, deep), pressroom_scoreboard(), pressroom_audit_history(org_id, audit_type, limit)
+SEO audit: pressroom_audit(org_id, domain, deep), pressroom_audit_history(org_id, audit_type, limit)
 
 SEO PR: pressroom_seo_pr_run(org_id, repo_url, domain, base_branch), pressroom_seo_pr_list(org_id), pressroom_seo_pr_status(org_id, run_id)
 
@@ -272,13 +353,39 @@ Analytics: pressroom_analytics(org_id)
 
 Onboarding: pressroom_onboard(org_id, domain, extra_context), pressroom_onboard_apply(org_id, profile), pressroom_onboard_status(org_id)
 
-Team: pressroom_list_team(org_id), pressroom_add_team_member(org_id, name, title, bio, email, linkedin_url, expertise_tags), pressroom_discover_team(org_id)
+Team: pressroom_list_team(org_id), pressroom_add_team_member(org_id, name, title, bio, email, linkedin_url, expertise_tags), pressroom_discover_team(org_id), pressroom_update_team_member(org_id, member_id, ...), pressroom_delete_team_member(org_id, member_id), pressroom_analyze_voice(org_id, member_id), pressroom_link_github(org_id, member_id, github_username), pressroom_generate_gist(org_id, member_id, content_id, brief), pressroom_publish_gist(org_id, member_id, gist_id)
 
 Email: pressroom_compose_email(org_id, content_id), pressroom_list_email_drafts(org_id, status, limit)
 
-YouTube: pressroom_youtube_script(org_id, content_id, brief), pressroom_youtube_list(org_id), pressroom_youtube_export(script_id)
+YouTube / Video Studio: pressroom_youtube_script(org_id, content_id, brief), pressroom_youtube_list(org_id), pressroom_youtube_export(script_id), pressroom_youtube_render(script_id), pressroom_youtube_upload_footage(script_id, file_path), pressroom_youtube_publish_rendered(script_id), pressroom_youtube_render_chyron(text, style)
 
 Skills: pressroom_list_skills(), pressroom_get_skill(skill_name), pressroom_invoke_skill(skill_name, input_text)
+
+Blog management: pressroom_blog_scrape(org_id, url), pressroom_blog_list(org_id, limit), pressroom_blog_delete(org_id, post_id)
+
+Google Search Console: pressroom_gsc_status(org_id), pressroom_gsc_properties(org_id), pressroom_gsc_analytics(org_id, start_date, end_date, dimensions, row_limit), pressroom_gsc_inspect(org_id, url), pressroom_gsc_sitemaps(org_id), pressroom_gsc_summary(org_id), pressroom_gsc_blog_performance(org_id, blog_url, days)
+
+Site properties: pressroom_list_properties(org_id), pressroom_create_property(org_id, domain, blog_url, label), pressroom_update_property(org_id, property_id, ...), pressroom_delete_property(org_id, property_id)
+
+Brand: pressroom_brand_scrape(org_id, domain), pressroom_brand_get(org_id)
+
+Assets: pressroom_list_assets(org_id, type), pressroom_create_asset(org_id, asset_type, url, label, description), pressroom_delete_asset(org_id, asset_id)
+
+Medium: pressroom_medium_publish(org_id, content_id, publish_status)
+
+Slack: pressroom_slack_test(org_id), pressroom_slack_notify(org_id, content_id), pressroom_slack_notify_queue(org_id)
+
+Token usage: pressroom_usage(org_id), pressroom_usage_history(org_id, days)
+
+Content import: pressroom_import_paste(org_id, text, title, channel)
+
+Activity log: pressroom_log(org_id, limit, action)
+
+Company audit: pressroom_company_audit(org_id)
+
+Scoreboard: pressroom_scoreboard(), pressroom_team_activity(org_id)
+
+Data sources: pressroom_list_datasources(org_id), pressroom_create_datasource(org_id, name, type, config), pressroom_delete_datasource(org_id, datasource_id), pressroom_test_datasource(org_id, datasource_id)
 
 ## Skills system
 
@@ -288,11 +395,21 @@ Skills are Claude prompt templates stored as .md files. Core skills wired into t
 - seo_geo.md — Technical SEO + GEO (Princeton methods: citations, statistics, expert quotes, authority, clarity, terminology, diversity, fluency) + E-E-A-T scoring.
 - taste.md — Content taste optimization.
 
+Channel skills (skills/channels/):
+- channel_linkedin.md — LinkedIn post formatting and hooks
+- channel_devto.md — Dev.to article with frontmatter
+- channel_blog.md — Long-form blog article structure
+- channel_newsletter.md — Newsletter digest format
+- channel_x_thread.md — X/Twitter thread format
+- channel_github_gist.md — GitHub gist with technical explanation
+- channel_release_email.md — Email template with subject line
+- channel_yt_script.md — YouTube script with sections and lower thirds
+
 Custom skills can be created, invoked on arbitrary text, and deleted (core skills are protected).
 
 ## Voice profile
 
-Each org has: voice_persona, voice_audience, voice_tone, voice_brand_keywords. Voice shapes all generated content. Approved content serves as positive examples; spiked content as anti-patterns.
+Each org has: voice_persona, voice_audience, voice_tone, voice_brand_keywords. Voice shapes all generated content. Approved content serves as positive examples; spiked content as anti-patterns. Team members can have individual voice profiles generated via voice analysis.
 
 ## GEO (Generative Engine Optimization)
 
@@ -308,4 +425,4 @@ Princeton research-based visibility factors for AI citation:
 
 ## Integrations
 
-Configured in the Settings dashboard: GitHub (token), LinkedIn (OAuth), Facebook (OAuth), HubSpot (API key), DreamFactory (URL + API key), Slack, Medium.
+Configured in the Settings dashboard: GitHub (token), LinkedIn (OAuth), Facebook (OAuth), HubSpot (API key), DreamFactory (URL + API key), Slack (webhook), Medium (integration token), Google Search Console (service account), YouTube (OAuth), Dev.to (API key).

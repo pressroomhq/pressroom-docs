@@ -5,35 +5,51 @@
 Pressroom is a hosted platform with a web dashboard, a REST API, and an MCP server for headless access via Claude Code.
 
 ```
-┌─────────────────────────────────────────────────────┐
-│                   Web Dashboard                     │
-│  Scout | Stories | Queue | Publish | Audit | Voice  │
-└──────────────────────┬──────────────────────────────┘
-                       │
-┌──────────────────────┴──────────────────────────────┐
-│                 Pressroom Platform                    │
-│                                                      │
-│  ┌─────────┐  ┌──────────┐  ┌────────────────────┐  │
-│  │ API     │  │ Engine   │  │ Skills             │  │
-│  │         │→ │          │→ │ humanizer, seo_geo │  │
-│  │         │  │          │  │ taste, custom...   │  │
-│  └─────────┘  └────┬─────┘  └────────────────────┘  │
-│                     │                                │
-│  ┌──────────────────┴───────────────────────────┐    │
-│  │              Data Layer                       │    │
-│  │   Per-org isolated storage + DreamFactory     │    │
-│  └───────────────────────────────────────────────┘   │
-└──────────────────────────────────────────────────────┘
-                       │
-┌──────────────────────┴──────────────────────────────┐
-│                 External Services                    │
-│  Claude API | GitHub | LinkedIn | HubSpot | RSS     │
-└──────────────────────────────────────────────────────┘
-                       │
-┌──────────────────────┴──────────────────────────────┐
-│                  MCP Server                          │
-│  57 tools — headless access for Claude Code          │
-└──────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│                       Web Dashboard                          │
+│  Scout | Stories | Queue | Publish | Audit | Voice | Video   │
+│  GSC | Blog | Assets | Scoreboard | Activity Log             │
+└─────────────────────────┬────────────────────────────────────┘
+                          │
+┌─────────────────────────┴────────────────────────────────────┐
+│                    Pressroom Platform                          │
+│                                                               │
+│  ┌──────────┐  ┌───────────┐  ┌───────────────────────────┐  │
+│  │ API      │  │ Engine    │  │ Skills                    │  │
+│  │          │→ │           │→ │ humanizer, seo_geo, taste │  │
+│  │          │  │           │  │ channels/*, custom...     │  │
+│  └──────────┘  └─────┬─────┘  └───────────────────────────┘  │
+│                       │                                       │
+│  ┌────────────────────┴──────────────────────────────────┐   │
+│  │                  Service Layer                          │   │
+│  │  services/performance.py — Content performance metrics │   │
+│  │  services/blog_publisher.py — Blog publishing          │   │
+│  │  services/storage.py — S3/cloud storage                │   │
+│  │  services/social_auth.py — Social OAuth helpers        │   │
+│  │  skills/channels/ — Channel generation templates       │   │
+│  └────────────────────┬──────────────────────────────────┘   │
+│                       │                                       │
+│  ┌────────────────────┴──────────────────────────────────┐   │
+│  │                   Data Layer                            │   │
+│  │   Per-org isolated storage + DreamFactory               │   │
+│  └────────────────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────────────────┘
+                          │
+┌─────────────────────────┴────────────────────────────────────┐
+│                    External Services                           │
+│  Claude API | GitHub | LinkedIn | HubSpot | RSS | Medium      │
+│  Google Search Console | Slack | Dev.to | YouTube | S3        │
+└─────────────────────────┬────────────────────────────────────┘
+                          │
+┌─────────────────────────┴────────────────────────────────────┐
+│               Remotion Renderer (React/Node)                  │
+│  YouTube scripts → Remotion components → rendered video       │
+└─────────────────────────┬────────────────────────────────────┘
+                          │
+┌─────────────────────────┴────────────────────────────────────┐
+│                       MCP Server                              │
+│  ~100 tools — headless access for Claude Code                 │
+└──────────────────────────────────────────────────────────────┘
 ```
 
 ## Data model
@@ -70,19 +86,26 @@ Pressroom is a hosted platform with a web dashboard, a REST API, and an MCP serv
 
 | Concept | Purpose |
 |---------|---------|
-| Team members | Discovered team members with expertise tags |
+| Team members | Discovered team members with expertise tags and voice analysis |
 | Blog posts | Scraped blog context for voice training |
-| Company assets | Tracked digital assets (blog, docs, repos, social) |
+| Company assets | Tracked digital assets (logos, images, brand materials) |
+| Site properties | SEO properties (domains, blog URLs) for auditing workflows |
 | Audit results | SEO/README audit results |
 | SEO PR runs | SEO PR pipeline run tracking |
 | Email drafts | Composed email templates |
 | AI visibility | Questions + citation results from ChatGPT/Perplexity/Claude |
 | Competitor audits | Competitor SEO + citation scores |
+| Token usage | API token consumption tracking by operation and over time |
+| Activity log | War room log of all platform actions |
+| Data sources | Custom external data source connections (MCP, REST API) |
+| GSC data | Google Search Console analytics, URL inspection, sitemaps |
+| Brand assets | Auto-discovered brand colors, logos, assets from domain crawl |
+| Scoreboard | Multi-org rankings and per-team-member activity stats |
 
 ## Content status workflow
 
 ```
-generating → queued → approved → published
+generating → queued → approved → published → tracked
                   ↘ spiked
 ```
 
@@ -91,6 +114,7 @@ generating → queued → approved → published
 - **approved** — Greenlit for publish
 - **spiked** — Rejected (used as anti-pattern memory for future generation)
 - **published** — Sent to destination platform
+- **tracked** — Post-publish performance metrics (views, likes, comments, shares) collected from LinkedIn, Dev.to
 
 ## Multi-tenancy
 
@@ -109,18 +133,21 @@ Each organization is fully isolated. Signals, content, settings, team members, a
 | `trend` | Trend discovery |
 | `support` | Support ticket analysis |
 | `performance` | Performance metrics |
+| `gsc` | Google Search Console data |
 
 ## Content channels
 
 | Channel | Output format |
 |---------|--------------|
 | `linkedin` | Professional post with hooks |
+| `devto` | Dev.to article with frontmatter |
 | `x_thread` | Thread-format short posts |
 | `facebook` | Social post |
 | `blog` | Long-form article with headers |
 | `release_email` | Email template with subject line |
 | `newsletter` | Newsletter digest format |
 | `yt_script` | YouTube script with hook, sections, lower thirds |
+| `github_gist` | GitHub gist (generated and published for team members) |
 
 ## AI models
 
@@ -139,4 +166,4 @@ Each organization is fully isolated. Signals, content, settings, team members, a
 |--------|----------|
 | Web dashboard | Day-to-day content workflow, approvals, publishing |
 | REST API | Custom integrations, automation, programmatic access |
-| MCP server | Claude Code sessions, AI-driven content operations |
+| MCP server (~100 tools) | Claude Code sessions, AI-driven content operations |
